@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'login_page.dart';
+import 'signup_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -47,13 +49,19 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: 20),
 
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginPage(),
+                      ),
+                    );
+                  },
                   child: const Text('Login'),
                 ),
               ],
             ),
           ),
-
           // Main content
           Expanded(
             child: Center(
@@ -79,19 +87,26 @@ class HomePage extends StatelessWidget {
 
                   const SizedBox(height: 30),
 
-                  ElevatedButton(
-                    onPressed: () {},
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 25,
-                        vertical: 15,
-                      ),
-                      child: Text(
-                        'Explore Media',
-                        style: TextStyle(fontSize: 18),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignupPage(),
+                          ),
+                        );
+                      },
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 25,
+                          vertical: 15,
+                        ),
+                        child: Text(
+                          'Explore Media',
+                          style: TextStyle(fontSize: 18),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
