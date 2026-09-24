@@ -1,4 +1,4 @@
-name: homebrew
+name: myshelf
 description: "A new Flutter project."
 
 # The following defines the version and build number for your application.
@@ -35,6 +35,7 @@ dev_dependencies:
     sdk: flutter
 
   test: any
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -45,15 +46,15 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
-  fonts:
-    - family: Norwester
-      fonts:
-        - asset: assets/fonts/norwester/norwester.otf
+  # fonts:
+  #   - family: Norwester
+  #     fonts:
+  #       - asset: assets/fonts/norwester/norwester.otf
 
-    - family: Montserrat
-      fonts:
-        - asset: assets/fonts/montserrat-alternates/MontserratAlternates-Regular.otf
+  #   - family: Montserrat
+  #     fonts:
+  #       - asset: assets/fonts/montserrat-alternates/MontserratAlternates-Regular.otf
 
-    - family: Kollektif
-      fonts:
-        - asset: assets/fonts/kollektif/Kollektif.ttf
+  #   - family: Kollektif
+  #     fonts:
+  #       - asset: assets/fonts/kollektif/Kollektif.ttf
