@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'login_page.dart';
 import 'signup_page.dart';
 import 'browse_page.dart';
+import 'profile_page.dart';
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -49,7 +51,14 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: 20),
 
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfilePage(),
+                      ),
+                    );
+                  },
                   child: const Text('My Shelf'),
                 ),
 
