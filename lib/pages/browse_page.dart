@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'profile_page.dart';
 
 class BrowsePage extends StatelessWidget {
   const BrowsePage({super.key});
@@ -15,15 +16,34 @@ class BrowsePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Browse',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
+            Row(
+              children: [
+                const Text(
+                  'Browse',
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                const Spacer(),
+
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfilePage(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.person),
+                  label: const Text('My Profile'),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
 
               const Text(
                 'Discover movies, TV shows, and books.',
