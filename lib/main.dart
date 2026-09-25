@@ -14,9 +14,12 @@ class MyShelfApp extends StatelessWidget {
       title: 'MyShelf',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.brown,
+          brightness: Brightness.dark,
         ),
+        scaffoldBackgroundColor: const Color(0xFF1E1E1E),
       ),
       home: const HomePage(),
     );
