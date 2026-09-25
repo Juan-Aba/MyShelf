@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'login_page.dart';
 import 'signup_page.dart';
+import 'browse_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -34,8 +35,15 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: 20),
 
                 TextButton(
-                  onPressed: () {},
-                  child: const Text('Explore'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const BrowsePage(),
+                      ),
+                    );
+                  },
+                  child: const Text('Browse'),
                 ),
 
                 const SizedBox(width: 20),
@@ -101,7 +109,7 @@ class HomePage extends StatelessWidget {
                           vertical: 15,
                         ),
                         child: Text(
-                          'Explore Media',
+                          'Sign Up Now',
                           style: TextStyle(fontSize: 18),
                         ),
                       ),
