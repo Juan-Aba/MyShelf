@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:my_shelf/database/database_visualization.dart';
+import 'pages/home_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MyShelfApp());
 }
 
-class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
-  const MyApp({super.key});
+class MyShelfApp extends StatelessWidget {
+  const MyShelfApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'MyShelf',
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
       theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.brown,
+          brightness: Brightness.dark,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF1E1E1E),
       ),
-      home: const DatabaseVisualization(),
+      home: const HomePage(),
     );
   }
 }

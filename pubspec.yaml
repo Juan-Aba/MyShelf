@@ -1,4 +1,4 @@
-name: my_shelf
+name: myshelf
 description: "A new Flutter project."
 
 # The following defines the version and build number for your application.
@@ -35,6 +35,19 @@ dev_dependencies:
     sdk: flutter
 
   test: any
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
+  # fonts:
+  #   - family: Norwester
+  #     fonts:
+  #       - asset: assets/fonts/norwester/norwester.otf
+
+  #   - family: Montserrat
+  #     fonts:
+  #       - asset: assets/fonts/montserrat-alternates/MontserratAlternates-Regular.otf
+
+  #   - family: Kollektif
+  #     fonts:
+  #       - asset: assets/fonts/kollektif/Kollektif.ttf
