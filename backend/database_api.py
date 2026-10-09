@@ -38,6 +38,54 @@ def get_movies():
 
     return jsonify(movies)
 
+@app.route('/api/books', methods=['GET'])
+def get_books():
+    con = get_database()
+    con.row_factory = sqlite3.Row  # This allows us to access columns by name
+    cur = con.cursor()
+
+    cur.execute(f"SELECT * FROM books")
+    rows = cur.fetchall()
+
+    con.close()
+
+    books = []
+
+    for row in rows:
+          books.append({
+               "Bname": row["Bname"],
+               "release_date": row["release_date"],
+               "picture": row["picture"],
+               "author": row["author"],
+               "description": row["description"]
+          })
+
+    return jsonify(books)
+
+@app.route('/api/tvshows', methods=['GET'])
+def get_tvshows():
+    con = get_database()
+    con.row_factory = sqlite3.Row  # This allows us to access columns by name
+    cur = con.cursor()
+
+    cur.execute(f"SELECT * FROM TVshows")
+    rows = cur.fetchall()
+
+    con.close()
+
+    tvshows = []
+
+    for row in rows:
+          tvshows.append({
+               "Tname": row["Tname"],
+               "release_date": row["release_date"],
+               "picture": row["picture"],
+               "company": row["company"],
+               "description": row["description"]
+          })
+
+    return jsonify(tvshows)
+
 @app.route('/api/reviews', methods=['GET'])
 def get_reviews():
     con = get_database()

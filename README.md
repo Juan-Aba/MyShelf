@@ -1,1 +1,21 @@
 # MyShelf
+
+This is the MyShelf project idea for our senior project class. This project's intended purpose is to create a media review website that merges elements from social media websites to provide a unique, interactive user environment. 
+
+This application uses dart to create a website front end users can interact with while relying on a flask api to provide the database of information that will be used by the website. Lastly, there is an NGROK tunnel used to link the Flask api to the dart website in order to ensure the data is properly relayed.
+
+In order to run this application, you are required to simultaneously run these three process together. For the best result, open 3 terminals and run the following commands:
+
+    python backend/database_api.py
+
+    This will boot up the flask api that provides access to the database
+
+Next:
+    ngrok http 5000
+
+    This will boot up the NGROK tunnel, allowing the dart website to access the information in the flask api
+
+Finally:
+    ./run.sh
+
+    This will boot up the dart website and allow you to view said website and how the different elements interact. 

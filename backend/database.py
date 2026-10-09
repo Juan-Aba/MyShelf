@@ -17,6 +17,28 @@ def database_boot():
         """)
 
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS books (
+                Bname TEXT,
+                release_date TEXT,
+                picture TEXT,
+                author TEXT,
+                description TEXT,
+                PRIMARY KEY (Bname, author)
+            )
+        """)    
+
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS TVshows (
+                Tname TEXT,
+                release_date TEXT,
+                picture TEXT,
+                company TEXT,
+                description TEXT,
+                PRIMARY KEY (Tname, company)
+            )
+        """)    
+
+        connection.execute("""
             CREATE TABLE IF NOT EXISTS review (
                 Mname TEXT,
                 creator TEXT,
@@ -88,6 +110,30 @@ def database_boot():
             5,
             "An example review for Dr. Strange. Great movie!",
             "9/16/2026",
+        ))
+
+        connection.execute("""
+            INSERT OR IGNORE INTO books
+                (Bname, release_date, picture, author, description)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "The Great Gatsby",
+            "4/10/1925",
+            "https://upload.wikimedia.org/wikipedia/commons/7/7a/The_Great_Gatsby_Cover_1925_Retouched.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+            "F. Scott Fitzgerald",
+            "A classic American novel about the Jazz Age.",
+        ))
+
+        connection.execute("""
+            INSERT OR IGNORE INTO TVshows
+                (Tname, release_date, picture, company, description)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "The Office",
+            "3/24/2005",
+            "https://m.media-amazon.com/images/M/MV5BZjQwYzBlYzUtZjhhOS00ZDQ0LWE0NzAtYTk4MjgzZTNkZWEzXkEyXkFqcGc@._V1_.jpg",
+            "NBC",
+            "A mockumentary on the everyday lives of office employees.",
         ))
 
         connection.execute("""
