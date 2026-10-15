@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'pages/home_page.dart';
+import 'pages/browse_page.dart';
 
 void main() {
   runApp(const MyShelfApp());

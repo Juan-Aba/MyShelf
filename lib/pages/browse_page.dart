@@ -1,8 +1,71 @@
 import 'package:flutter/material.dart';
 import 'profile_page.dart';
+import 'package:myshelf/database/database_classes.dart';
+import 'package:myshelf/database/database_utils.dart';
 
-class BrowsePage extends StatelessWidget {
+
+class BrowsePage extends StatefulWidget {
   const BrowsePage({super.key});
+
+
+
+  @override
+  State<BrowsePage> createState() => _BrowsePageState();
+}
+
+class _BrowsePageState extends State<BrowsePage> {
+
+    List<Movie> movies = [];
+    List<Books> books = [];
+    List<TVShow> tvShows = [];
+
+  @override
+  void initState() {
+    super.initState();
+    print('DatabaseVisualization widget initialized');
+    loadMovies();
+  }
+
+  Future<void> loadMovies() async {
+
+
+    print ('Fetching movies from API...');
+
+    try {
+      final result = await ApiService.getMovies();
+
+      print("Result fetched: ${result.length} movies");
+      setState(() {
+        movies = result;
+      });
+    } catch (e) {
+      print('Error fetching movies: $e');
+    }
+
+    try{
+      final Bresults = await ApiService.getBooks();
+
+      print("Result fetched: ${Bresults.length} books");
+      setState(() {
+        books = Bresults;
+      });
+    } catch (e) {
+      print('Error fetching books: $e');
+    }
+
+    try{
+      final Tresults = await ApiService.getTVShows();
+
+      print("Result fetched: ${Tresults.length} TV shows");
+      setState(() {
+        tvShows = Tresults;
+      });
+    } catch (e) {
+      print('Error fetching TV shows: $e');
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -205,12 +268,50 @@ class BrowsePage extends StatelessWidget {
               ),
             ),
 
-            const Expanded(
-              child: Center(
-                child: Text(
-                  'Media will appear here.',
-                  style: TextStyle(fontSize: 18),
-                ),
+            const Text('Movies'),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: movies.length,
+                itemBuilder: (context, index) {
+                  final movie = movies[index];
+                  return ListTile(
+                   leading: Image.network(movie.pictureUrl),
+                   title: Text(movie.name),
+                   subtitle: Text('${movie.director} (${movie.year})'),
+                  );
+                },
+              ),
+            ),
+            const Text('Books'),
+
+            Expanded( 
+              child: ListView.builder(
+                itemCount: books.length, // Placeholder for books count
+                itemBuilder: (context, index) {
+                  final book = books[index];
+                  return ListTile(
+                    leading: Image.network(book.pictureUrl),
+                    title: Text(book.name),
+                    subtitle: Text('${book.author} ${book.year}'),
+                  );
+                },
+              ),
+            ),
+
+            const Text('TV Shows'),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: tvShows.length, // Placeholder for TV shows count
+                itemBuilder: (context, index) {
+                  final tvShow = tvShows[index];
+                  return ListTile(
+                    leading: Image.network(tvShow.pictureUrl),
+                    title: Text(tvShow.name),
+                    subtitle: Text('${tvShow.company} (${tvShow.year})'),
+                  );
+                },
               ),
             ),
           ],
