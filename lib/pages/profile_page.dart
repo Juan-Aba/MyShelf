@@ -1,3 +1,4 @@
+import '../auth/auth_session.dart';
 import 'package:flutter/material.dart';
 import 'browse_page.dart';
 
@@ -14,11 +15,10 @@ class ProfilePage extends StatelessWidget {
               horizontal: 60,
               vertical: 40,
             ),
-            
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                  Row(
+                Row(
                   children: [
                     const Text(
                       'MyShelf',
@@ -27,9 +27,7 @@ class ProfilePage extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const Spacer(),
-
                     TextButton.icon(
                       onPressed: () {
                         Navigator.pushReplacement(
@@ -57,34 +55,28 @@ class ProfilePage extends StatelessWidget {
                         size: 60,
                       ),
                     ),
-
                     const SizedBox(width: 30),
-
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Username',
+                        Text(
+                          AuthSession.userOf(context)?.displayName ??
+                              'My Profile',
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         const SizedBox(height: 5),
-
                         Text(
-                          '@username',
+                          AuthSession.userOf(context)?.email ?? '',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
-
                         const SizedBox(height: 15),
-
                         const Text(
                           'Movies, shows, and books I love.',
                           style: TextStyle(fontSize: 16),

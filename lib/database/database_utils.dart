@@ -3,11 +3,9 @@ import 'package:http/http.dart' as http;
 import '../database/database_classes.dart';
 
 class ApiService {
-
   static const String baseUrl = 'https://reorder-dyslexic-affix.ngrok-free.dev';
 
- static Future<List<Movie>> getMovies() async {
-
+  static Future<List<Movie>> getMovies() async {
     final response = await http.get(
       Uri.parse('$baseUrl/api/movies'),
       headers: const {'ngrok-skip-browser-warning': 'true'},
