@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_shelf/database/database_classes.dart';
-import 'package:my_shelf/database/database_utils.dart';
+import 'package:myshelf/database/database_classes.dart';
+import 'package:myshelf/database/database_utils.dart';
 
 class DatabaseVisualization extends StatefulWidget {
   const DatabaseVisualization({super.key});

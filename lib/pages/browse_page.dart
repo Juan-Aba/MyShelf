@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'profile_page.dart';
+
 import 'package:myshelf/database/database_classes.dart';
 import 'package:myshelf/database/database_utils.dart';
 
@@ -35,6 +35,7 @@ class _BrowsePageState extends State<BrowsePage> {
       final result = await ApiService.getMovies();
 
       print("Result fetched: ${result.length} movies");
+      if (!mounted) return;
       setState(() {
         movies = result;
       });
@@ -46,6 +47,7 @@ class _BrowsePageState extends State<BrowsePage> {
       final Bresults = await ApiService.getBooks();
 
       print("Result fetched: ${Bresults.length} books");
+      if (!mounted) return;
       setState(() {
         books = Bresults;
       });
@@ -57,6 +59,7 @@ class _BrowsePageState extends State<BrowsePage> {
       final Tresults = await ApiService.getTVShows();
 
       print("Result fetched: ${Tresults.length} TV shows");
+      if (!mounted) return;
       setState(() {
         tvShows = Tresults;
       });
@@ -93,12 +96,7 @@ class _BrowsePageState extends State<BrowsePage> {
 
                 TextButton.icon(
                   onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ProfilePage(),
-                      ),
-                    );
+                    Navigator.pushNamed(context, '/shelf');
                   },
                   icon: const Icon(Icons.person),
                   label: const Text('My Profile'),
@@ -122,7 +120,7 @@ class _BrowsePageState extends State<BrowsePage> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       // Filter sidebar
-      Container(
+      Ink(
         width: 220,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -219,6 +217,7 @@ class _BrowsePageState extends State<BrowsePage> {
             const SizedBox(height: 10),
 
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: 'Any',
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
@@ -285,7 +284,7 @@ class _BrowsePageState extends State<BrowsePage> {
             ),
             const Text('Books'),
 
-            Expanded( 
+            Expanded(
               child: ListView.builder(
                 itemCount: books.length, // Placeholder for books count
                 itemBuilder: (context, index) {
@@ -319,7 +318,7 @@ class _BrowsePageState extends State<BrowsePage> {
       ),
     ],
   ),
-), 
+),
             ],
           ),
         ),
@@ -327,4 +326,6 @@ class _BrowsePageState extends State<BrowsePage> {
     );
   }
 }
-              
+
+
+

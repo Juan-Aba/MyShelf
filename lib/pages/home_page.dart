@@ -1,134 +1,78 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'login_page.dart';
-import 'signup_page.dart';
+import '../auth/auth_form.dart';
 import 'browse_page.dart';
-import 'profile_page.dart';
-
+import '../auth/auth_session.dart';
+import 'login_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          // Navigation bar
-          Container(
-            height: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 50),
-            child: Row(
-              children: [
-                const Text(
-                  'MyShelf',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const Spacer(),
-
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('Home'),
-                ),
-
-                const SizedBox(width: 20),
-
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const BrowsePage(),
-                      ),
-                    );
-                  },
-                  child: const Text('Browse'),
-                ),
-
-                const SizedBox(width: 20),
-
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ProfilePage(),
-                      ),
-                    );
-                  },
-                  child: const Text('My Shelf'),
-                ),
-
-                const SizedBox(width: 20),
-
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginPage(),
-                      ),
-                    );
-                  },
-                  child: const Text('Login'),
-                ),
-              ],
-            ),
-          ),
-          // Main content
-          Expanded(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Your favorites in Your shelf.',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  const Text(
-                    'Keep track of the movies, shows, and books you love.',
-                    style: TextStyle(
-                      fontSize: 20,
-                    ),
-                  ),
-
-                  const SizedBox(height: 30),
-
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SignupPage(),
-                          ),
-                        );
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 25,
-                          vertical: 15,
-                        ),
-                        child: Text(
-                          'Sign Up Now',
-                          style: TextStyle(fontSize: 18),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  void _open(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
   }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+            child: Column(children: [
+          Padding(
+              padding: const EdgeInsets.all(20),
+              child: Wrap(
+                spacing: 20,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text('MyShelf',
+                      style:
+                          TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+                  TextButton(onPressed: () {}, child: const Text('Home')),
+                  TextButton(
+                      onPressed: () => _open(context, const BrowsePage()),
+                      child: const Text('Browse')),
+                  TextButton(
+                      onPressed: () => Navigator.pushNamed(context, '/shelf'),
+                      child: const Text('My Shelf')),
+                  if (AuthSession.userOf(context) == null)
+                    ElevatedButton(
+                        onPressed: () => _open(context, const LoginPage()),
+                        child: const Text('Login'))
+                  else
+                    ElevatedButton(
+                        onPressed: () async {
+                          try {
+                            await FirebaseAuth.instance.signOut();
+                          } catch (error) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(authError(error))));
+                            }
+                          }
+                        },
+                        child: const Text('Log out')),
+                ],
+              )),
+          Expanded(
+              child: Center(
+                  child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Your favorites in Your shelf.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 15),
+              const Text('Keep track of the movies, shows, and books you love.',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 20)),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                  onPressed: () => Navigator.pushNamed(context, '/shelf'),
+                  child: const Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 25, vertical: 15),
+                      child: Text('Open My Shelf',
+                          style: TextStyle(fontSize: 18)))),
+            ]),
+          ))),
+        ])),
+      );
 }

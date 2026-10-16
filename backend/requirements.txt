@@ -1,0 +1,3 @@
+Flask>=3.0,<4
+flask-cors>=4,<7
+firebase-admin>=6.5,<8

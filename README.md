@@ -1,6 +1,6 @@
 # MyShelf
 
-This is the MyShelf project idea for our senior project class. This project's intended purpose is to create a media review website that merges elements from social media websites to provide a unique, interactive user environment. 
+This is the MyShelf project idea for our senior project class. This project's intended purpose is to create a media review website that merges elements from social media websites to provide a unique, interactive user environment.
 
 This application uses dart to create a website front end users can interact with while relying on a flask api to provide the database of information that will be used by the website. Lastly, there is an NGROK tunnel used to link the Flask api to the dart website in order to ensure the data is properly relayed.
 
@@ -18,4 +18,12 @@ Next:
 Finally:
     ./run.sh
 
-    This will boot up the dart website and allow you to view said website and how the different elements interact. 
+    This will boot up the dart website and allow you to view said website and how the different elements interact.
+
+## Account authentication
+
+Before starting the app, complete [Firebase setup](docs/firebase-setup.md).
+Home and Browse are public. My Shelf requires email/password login and email verification. Protected Flask API endpoints
+require matching Firebase server credentials and validate each user's token.
+Install its dependencies with `python -m pip install -r backend/requirements.txt`.
+

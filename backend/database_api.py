@@ -1,4 +1,5 @@
-from flask import Flask, jsonify
+from firebase_authentication import require_auth
+from flask import Flask, jsonify, g
 from flask_cors import CORS
 import sqlite3
 
@@ -87,6 +88,7 @@ def get_tvshows():
     return jsonify(tvshows)
 
 @app.route('/api/reviews', methods=['GET'])
+@require_auth
 def get_reviews():
     con = get_database()
     cur = con.cursor()
@@ -109,29 +111,15 @@ def get_reviews():
 
     return jsonify(reviews)
 
-@app.route('/api/users', methods=['GET'])
-def get_users():
-    con = get_database()
-    cur = con.cursor()
-
-    cur.execute(f"SELECT * FROM users")
-    rows = cur.fetchall()
-
-    con.close()
-
-    users = []
-
-    for row in rows:
-          users.append({
-               "Uname": row["Uname"],
-               "email": row["email"],
-               "picture": row["picture"],
-               "password": row["password"]
-          })
-
-    return jsonify(users)
+@app.route('/api/me', methods=['GET'])
+@require_auth
+def get_current_user():
+    claims = g.firebase_user
+    return jsonify(uid=claims['uid'], email=claims.get('email'),
+                   name=claims.get('name'), picture=claims.get('picture'))
 
 @app.route('/api/userHasReviewed', methods=['GET'])
+@require_auth
 def get_user_has_reviewed():
     con = get_database()
     cur = con.cursor()
@@ -153,6 +141,7 @@ def get_user_has_reviewed():
     return jsonify(user_has_reviewed)
 
 @app.route('/api/userHasWrittenReview', methods=['GET'])
+@require_auth
 def get_user_has_written_review():
     con = get_database()
     cur = con.cursor()
@@ -174,19 +163,6 @@ def get_user_has_written_review():
     return jsonify(user_has_written_review)
 
 
-#Keeping for reference, but not used in the current implementation. This function can be used to fetch data from any table in the database.
-@app.route('/api/<table_name>', methods=['GET'])
-def get_table_data(table_name):
-
-    con = get_database()
-    cur = con.cursor()
-
-    cur.execute(f"SELECT * FROM {table_name}")
-    rows = cur.fetchall()
-
-    con.close()
-
-    return jsonify([dict(row) for row in rows])
-
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
+
