@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../database/database_utils.dart';
 import '../auth/auth_session.dart';
 import '../models/shelf_item.dart';
 import '../widgets/visual_shelf.dart';
@@ -13,7 +14,59 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   ShelfMediaType? _category;
-  
+  List<ShelfItem> _shelfItems = [];
+  bool _isLoading = false;
+  String? _loadError;
+  String? _loadedUserId;
+  String? _loadedUserName;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final user = AuthSession.userOf(context);
+    final userName = user?.displayName?.trim();
+    if (user == null ||
+        (_loadedUserId == user.uid && _loadedUserName == userName)) {
+      return;
+    }
+
+    _loadedUserId = user.uid;
+    _loadedUserName = userName;
+    if (userName == null || userName.isEmpty) {
+      setState(() {
+        _loadError = 'Your account does not have a name set.';
+      });
+      return;
+    }
+    _loadShelf(userName);
+  }
+
+  Future<void> _loadShelf(String userName) async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    try {
+      final items = await ApiService.getUserShelf(userName: userName);
+      if (mounted) {
+        setState(() {
+          _shelfItems = items;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   void _browse() => Navigator.push(
       context, MaterialPageRoute<void>(builder: (_) => const BrowsePage()));
@@ -23,7 +76,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = AuthSession.userOf(context);
     final name = user?.displayName?.trim();
     final displayName = name == null || name.isEmpty ? 'My Profile' : name;
-    final items = widget.items;
+    final items = user == null ? widget.items : _shelfItems;
     final visible = items
         .where((item) => _category == null || item.type == _category)
         .toList();
@@ -114,12 +167,11 @@ class _ProfilePageState extends State<ProfilePage> {
                           fontSize: 28,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -.5)),
-                  Text(
-                    '${items.length} collected',
-                    style: const TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.3,
-                        color: Color(0xFFB5AAA0))),
+                  Text('${items.length} collected',
+                      style: const TextStyle(
+                          fontSize: 11,
+                          letterSpacing: 1.3,
+                          color: Color(0xFFB5AAA0))),
                 ]),
             const SizedBox(height: 6),
             const SizedBox(height: 20),
@@ -128,24 +180,40 @@ class _ProfilePageState extends State<ProfilePage> {
               ...ShelfMediaType.values.map((type) => _filter(type.label, type)),
             ]),
             const SizedBox(height: 24),
-            
-            VisualShelf(
-              items: visible,
-              emptyTitle: items.isEmpty
-                  ? 'Your shelf is empty.'
-                  : 'No ${_category?.label.toLowerCase() ?? 'titles'} here yet.',
-              emptyMessage: items.isEmpty
-                  ? 'A little space for the stories that stay with you.'
-                  : 'Your other stories are waiting on the All shelf.',
-              emptyAction: items.isEmpty
-                  ? TextButton.icon(
-                      onPressed: _browse,
-                      icon: const Icon(Icons.add, size: 17),
-                      label: const Text('Discover something good'))
-                  : TextButton(
-                      onPressed: () => setState(() => _category = null),
-                      child: const Text('View all')),
-            ),
+            if (_isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (_loadError != null)
+              Center(
+                child: Column(
+                  children: [
+                    Text(_loadError!),
+                    TextButton(
+                      onPressed: name == null || name.isEmpty
+                          ? null
+                          : () => _loadShelf(name),
+                      child: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              )
+            else
+              VisualShelf(
+                items: visible,
+                emptyTitle: items.isEmpty
+                    ? 'Your shelf is empty.'
+                    : 'No ${_category?.label.toLowerCase() ?? 'titles'} here yet.',
+                emptyMessage: items.isEmpty
+                    ? 'A little space for the stories that stay with you.'
+                    : 'Your other stories are waiting on the All shelf.',
+                emptyAction: items.isEmpty
+                    ? TextButton.icon(
+                        onPressed: _browse,
+                        icon: const Icon(Icons.add, size: 17),
+                        label: const Text('Discover something good'))
+                    : TextButton(
+                        onPressed: () => setState(() => _category = null),
+                        child: const Text('View all')),
+              ),
             const SizedBox(height: 16),
           ]),
         )),
