@@ -1,5 +1,5 @@
 from firebase_authentication import require_auth
-from flask import Flask, jsonify, g
+from flask import Flask, jsonify, g, request
 from flask_cors import CORS
 import sqlite3
 
@@ -119,26 +119,89 @@ def get_current_user():
                    name=claims.get('name'), picture=claims.get('picture'))
 
 @app.route('/api/userHasReviewed', methods=['GET'])
-@require_auth
 def get_user_has_reviewed():
+    user_name = request.args.get('Uname', '').strip()
+    if not user_name:
+        return jsonify(error='A user name is required.'), 400
+
     con = get_database()
+    con.row_factory = sqlite3.Row
     cur = con.cursor()
 
-    cur.execute(f"SELECT * FROM userHasReviewed")
-    rows = cur.fetchall()
+    try:
+        rows = cur.execute(
+            """
+            SELECT shelf.Uname, shelf.Mname, shelf.company,
+                   movie.picture, movie.description, movie.release_date
+            FROM userHasReviewed AS shelf
+            JOIN movie
+              ON movie.Mname = shelf.Mname
+             AND movie.company = shelf.company
+            WHERE shelf.Uname = ?
+            """,
+            (user_name,),
+        ).fetchall()
+    finally:
+        con.close()
 
-    con.close()
+    return jsonify([
+        {
+            'Uname': row['Uname'],
+            'Mname': row['Mname'],
+            'company': row['company'],
+            'picture': row['picture'],
+            'description': row['description'],
+            'release_date': row['release_date'],
+        }
+        for row in rows
+    ])
 
-    user_has_reviewed = []
+@app.route('/api/userHasReviewed', methods=['POST'])
+def add_user_has_reviewed():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error='Provide a user name, movie name, and company.'), 400
 
-    for row in rows:
-          user_has_reviewed.append({
-               "Uname": row["Uname"],
-               "Mname": row["Mname"],
-               "company": row["company"]
-          })
+    user_name = payload.get('Uname')
+    movie_name = payload.get('Mname')
+    company = payload.get('company')
+    if not isinstance(user_name, str) or not user_name.strip():
+        return jsonify(error='A user name is required.'), 400
+    if not isinstance(movie_name, str) or not movie_name.strip():
+        return jsonify(error='A movie name is required.'), 400
+    if not isinstance(company, str) or not company.strip():
+        return jsonify(error='A movie company is required.'), 400
 
-    return jsonify(user_has_reviewed)
+    user_name = user_name.strip()
+    movie_name = movie_name.strip()
+    company = company.strip()
+
+    con = get_database()
+    con.execute('PRAGMA foreign_keys = ON')
+    try:
+        with con:
+            cur = con.cursor()
+            movie = cur.execute(
+                'SELECT 1 FROM movie WHERE Mname = ? AND company = ?',
+                (movie_name.strip(), company.strip()),
+            ).fetchone()
+            if movie is None:
+                return jsonify(error='Movie not found.'), 404
+
+            cur.execute(
+                'INSERT OR IGNORE INTO users (Uname) VALUES (?)',
+                (user_name,),
+            )
+
+            cur.execute(
+                'INSERT OR IGNORE INTO userHasReviewed (Uname, Mname, company) '
+                'VALUES (?, ?, ?)',
+                (user_name, movie_name, company),
+            )
+    finally:
+        con.close()
+
+    return jsonify(Uname=user_name, Mname=movie_name, company=company), 200
 
 @app.route('/api/userHasWrittenReview', methods=['GET'])
 @require_auth
@@ -165,4 +228,3 @@ def get_user_has_written_review():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
-

@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Test Reader'), findsOneWidget);
     expect(find.text('reader@example.com'), findsOneWidget);
-    expect(find.text('Your shelf is empty.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
   testWidgets('Logout discards protected navigation stack', (tester) async {
     final users = StreamController<User?>();

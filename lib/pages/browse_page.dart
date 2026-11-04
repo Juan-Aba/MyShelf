@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:myshelf/database/database_classes.dart';
 import 'package:myshelf/database/database_utils.dart';
+import 'media_details_page.dart';
 
 
 class BrowsePage extends StatefulWidget {
@@ -18,6 +19,18 @@ class _BrowsePageState extends State<BrowsePage> {
     List<Movie> movies = [];
     List<Books> books = [];
     List<TVShow> tvShows = [];
+    
+    // Increases based on how many filters are selected
+    // 0 means no filters. Each filter adds 1, indicating that a filter is active, preventing unselected filters from being applied.
+    int selectedMediaTypeIndex = 0; 
+    // Filters false on  boot
+    bool moviesFilter = false;
+    bool booksFilter = false;
+    bool tvShowsFilter = false;
+
+    int selectedGenreIndex = 0;
+    List<String> selectedGenres = ['Action', 'Drama', 'Fantasy'];
+    List<bool> selectedGenreFilters = [false, false, false];
 
   @override
   void initState() {
@@ -66,6 +79,75 @@ class _BrowsePageState extends State<BrowsePage> {
     } catch (e) {
       print('Error fetching TV shows: $e');
     }
+  }
+
+  Widget _mediaButton({
+    required BuildContext context,
+    required String type,
+    required String name,
+    required String description,
+    required String creatorLabel,
+    required String creator,
+    required int year,
+    required String pictureUrl,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.all(12),
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => MediaDetailsPage(
+                  type: type,
+                  name: name,
+                  description: description,
+                  creatorLabel: creatorLabel,
+                  creator: creator,
+                  year: year,
+                  pictureUrl: pictureUrl,
+                ),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              SizedBox(
+                width: 52,
+                height: 72,
+                child: Image.network(
+                  pictureUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.broken_image_outlined),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text('$creatorLabel: $creator ($year)'),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
 
@@ -151,22 +233,49 @@ class _BrowsePageState extends State<BrowsePage> {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Movies'),
-              value: false,
-              onChanged: (value) {},
+              value: moviesFilter,
+              onChanged: (value) {
+                setState(() {
+                  moviesFilter = value!;
+                  if (moviesFilter) {
+                    selectedMediaTypeIndex++;
+                  } else {
+                    selectedMediaTypeIndex--;
+                  }
+                });
+              },
             ),
 
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('TV Shows'),
-              value: false,
-              onChanged: (value) {},
+              value: tvShowsFilter,
+              onChanged: (value) {
+                setState(() {
+                  tvShowsFilter = value!;
+                  if (tvShowsFilter) {
+                    selectedGenreIndex++;
+                  } else {
+                    selectedGenreIndex--;
+                  }
+                });
+              },
             ),
 
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Books'),
-              value: false,
-              onChanged: (value) {},
+              value: booksFilter,
+              onChanged: (value) {
+                setState(() {
+                  booksFilter = value!;
+                  if (booksFilter) {
+                    selectedGenreIndex++;
+                  } else {
+                    selectedGenreIndex--;
+                  }
+                });
+              },
             ),
 
             const Divider(),
@@ -180,27 +289,24 @@ class _BrowsePageState extends State<BrowsePage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Action'),
-              value: false,
-              onChanged: (value) {},
-            ),
-
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Drama'),
-              value: false,
-              onChanged: (value) {},
-            ),
-
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Fantasy'),
-              value: false,
-              onChanged: (value) {},
-            ),
+            
+            ...List.generate(selectedGenres.length, (index) {
+              return CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(selectedGenres[index]),
+                value: selectedGenreFilters[index],
+                onChanged: (value) {
+                  setState(() {
+                    selectedGenreFilters[index] = value!;
+                    if (value) {
+                      selectedGenreIndex++;
+                    } else {
+                      selectedGenreIndex--;
+                    }
+                  });
+                },
+              );
+            }),
 
             const Divider(),
 
@@ -267,52 +373,96 @@ class _BrowsePageState extends State<BrowsePage> {
               ),
             ),
 
-            const Text('Movies'),
+            // Display media items if no filters are selected or if the corresponding filter is active
+            if (moviesFilter || selectedMediaTypeIndex == 0 && selectedGenreIndex == 0)
+              Expanded(
+               child: Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Movies'),
+              
+                   Expanded(
+                     child: ListView.builder(
+                      itemCount: movies.length,
+                      itemBuilder: (context, index) {
+                      final movie = movies[index];
+                      return _mediaButton(
+                        context: context,
+                        type: 'Movie',
+                        name: movie.name,
+                        description: movie.description,
+                        creatorLabel: 'Director',
+                        creator: movie.director,
+                        year: movie.year,
+                        pictureUrl: movie.pictureUrl,
+                      );
+                     },
+          ),
+        ),
+      ],
+    ),
+  ),
+            
 
-            Expanded(
-              child: ListView.builder(
-                itemCount: movies.length,
-                itemBuilder: (context, index) {
-                  final movie = movies[index];
-                  return ListTile(
-                   leading: Image.network(movie.pictureUrl),
-                   title: Text(movie.name),
-                   subtitle: Text('${movie.director} (${movie.year})'),
-                  );
-                },
+            if (tvShowsFilter || selectedMediaTypeIndex == 0 && selectedGenreIndex == 0)
+              Expanded(
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('TV Shows'),
+
+                  Expanded(
+                   child: ListView.builder(
+                      itemCount: tvShows.length, // Placeholder for TV shows count
+                      itemBuilder: (context, index) {
+                        final tvShow = tvShows[index];
+                        return _mediaButton(
+                          context: context,
+                          type: 'TV show',
+                          name: tvShow.name,
+                          description: tvShow.description,
+                          creatorLabel: 'Company',
+                          creator: tvShow.company,
+                          year: tvShow.year,
+                          pictureUrl: tvShow.pictureUrl,
+                        );
+                     },
+                   ),
+                  ),        
+                ]
+              ),    
               ),
-            ),
-            const Text('Books'),
+            
 
-            Expanded(
-              child: ListView.builder(
-                itemCount: books.length, // Placeholder for books count
-                itemBuilder: (context, index) {
-                  final book = books[index];
-                  return ListTile(
-                    leading: Image.network(book.pictureUrl),
-                    title: Text(book.name),
-                    subtitle: Text('${book.author} ${book.year}'),
-                  );
-                },
+            if (booksFilter || selectedMediaTypeIndex == 0 && selectedGenreIndex == 0)
+              Expanded(
+                child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Books'),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: books.length, // Placeholder for books count
+                    itemBuilder: (context, index) {
+                      final book = books[index];
+                      return _mediaButton(
+                        context: context,
+                        type: 'Book',
+                        name: book.name,
+                        description: book.description,
+                        creatorLabel: 'Author',
+                        creator: book.author,
+                        year: book.year,
+                        pictureUrl: book.pictureUrl,
+                      );
+                    },
+                  ),
+                ),                 
+                ],
               ),
-            ),
-
-            const Text('TV Shows'),
-
-            Expanded(
-              child: ListView.builder(
-                itemCount: tvShows.length, // Placeholder for TV shows count
-                itemBuilder: (context, index) {
-                  final tvShow = tvShows[index];
-                  return ListTile(
-                    leading: Image.network(tvShow.pictureUrl),
-                    title: Text(tvShow.name),
-                    subtitle: Text('${tvShow.company} (${tvShow.year})'),
-                  );
-                },
               ),
-            ),
+
           ],
         ),
       ),
@@ -326,6 +476,5 @@ class _BrowsePageState extends State<BrowsePage> {
     );
   }
 }
-
 
 

@@ -141,8 +141,8 @@ def database_boot():
                 (Uname, email, picture, password)
             VALUES (?, ?, ?, ?)
         """, (
-            "John Doe",
-            "john.doe@example.com",
+            "JuanAba",
+            "juan.aba1315@gmail.com",
             "https://t4.ftcdn.net/jpg/06/23/68/39/360_F_623683902_68mrSdc0QFone24x7n4amcmJUv5QWIel.jpg",
             "1234567890",
         ))

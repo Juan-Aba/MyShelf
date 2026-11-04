@@ -1,5 +1,7 @@
 import sqlite3
 
+from click import clear
+
 try:
     from .database import database_boot
 except ImportError:
@@ -41,10 +43,12 @@ def main():
             print("6. view books")
             print("7. View TV shows")
             print("8. Add movies")
-            print("9-12. Add records (not implemented)")
+            print("9. Add books")
+            print("10. Add TV shows")
             print("0. Exit")
 
             choice = input("Which would you like to do? ").strip()
+            clear()
 
             if choice == "0":
                 break
@@ -55,7 +59,7 @@ def main():
                     print(f"Database error: {error}")
             elif choice in {'8'}:
                 name = input("Enter movie name: ")
-                release_date = input("Enter release date (YYYY-MM-DD): ")
+                release_date = input("Enter release date (YYYY/MM/DD): ")
                 picture = input("Enter picture URL: ")
                 company = input("Enter company name: ")
                 description = input("Enter description: ")
@@ -68,8 +72,36 @@ def main():
                     print("Movie added successfully.")
                 except sqlite3.IntegrityError as error:
                     print(f"Error adding movie: {error}")
-            elif choice in {"7", "8", "9", "10"}:
-                print("Adding records is not implemented yet.")
+            elif choice in {'9'}:
+                name = input("Enter book name: ")
+                release_date = input("Enter release date (YYYY/MM/DD): ")
+                picture = input("Enter picture URL: ")
+                author = input("Enter author name: ")
+                description = input("Enter description: ")
+                try:
+                    connection.execute(
+                        "INSERT INTO books (Bname, release_date, picture, author, description) VALUES (?, ?, ?, ?, ?)",
+                        (name, release_date, picture, author, description)
+                    )
+                    connection.commit()
+                    print("Book added successfully.")
+                except sqlite3.IntegrityError as error:
+                    print(f"Error adding book: {error}")
+            elif choice in {'10'}:
+                name = input("Enter TV show name: ")
+                release_date = input("Enter release date (YYYY/MM/DD): ")
+                picture = input("Enter picture URL: ")
+                company = input("Enter company name: ")
+                description = input("Enter description: ")
+                try:
+                    connection.execute(
+                        "INSERT INTO TVshows (Tname, release_date, picture, company, description) VALUES (?, ?, ?, ?, ?)",
+                        (name, release_date, picture, company, description)
+                    )
+                    connection.commit()
+                    print("TV show added successfully.")
+                except sqlite3.IntegrityError as error:
+                    print(f"Error adding TV show: {error}")
             else:
                 print("Invalid choice. Please try again.")
     finally:
