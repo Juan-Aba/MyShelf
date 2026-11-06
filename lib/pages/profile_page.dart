@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../database/shelf_store.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../database/database_utils.dart';
 import '../auth/auth_session.dart';
 import '../models/shelf_item.dart';
@@ -13,6 +15,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+
   ShelfMediaType? _category;
   List<ShelfItem> _shelfItems = [];
   bool _isLoading = false;
@@ -23,6 +26,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     final user = AuthSession.userOf(context);
     final userName = user?.displayName?.trim();
     if (user == null ||
@@ -32,35 +36,36 @@ class _ProfilePageState extends State<ProfilePage> {
 
     _loadedUserId = user.uid;
     _loadedUserName = userName;
-    if (userName == null || userName.isEmpty) {
-      setState(() {
-        _loadError = 'Your account does not have a name set.';
-      });
-      return;
-    }
-    _loadShelf(userName);
+    _loadShelf(user);
   }
 
-  Future<void> _loadShelf(String userName) async {
+  Future<void> _loadShelf(User user) async {
     setState(() {
       _isLoading = true;
       _loadError = null;
     });
     try {
-      final items = await ApiService.getUserShelf(userName: userName);
-      if (mounted) {
+      final items = await ShelfStore.read(user);
+      final name = user.displayName?.trim();
+      if (name != null && name.isNotEmpty) {
+        final legacy = await ApiService.getUserShelf(userName: name);
+        for (final item in legacy) {
+          if (!items.any(item.sameTitle)) items.add(item);
+        }
+      }
+      if (mounted && _loadedUserId == user.uid) {
         setState(() {
           _shelfItems = items;
         });
       }
     } catch (error) {
-      if (mounted) {
+      if (mounted && _loadedUserId == user.uid) {
         setState(() {
           _loadError = error.toString().replaceFirst('Exception: ', '');
         });
       }
     } finally {
-      if (mounted) {
+      if (mounted && _loadedUserId == user.uid) {
         setState(() {
           _isLoading = false;
         });
@@ -68,9 +73,12 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  void _browse() => Navigator.push(
-      context, MaterialPageRoute<void>(builder: (_) => const BrowsePage()));
-
+  Future<void> _browse() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const BrowsePage()));
+    if (!mounted) return;
+    final user = AuthSession.userOf(context);
+    if (user != null) await _loadShelf(user);
+  }
   @override
   Widget build(BuildContext context) {
     final user = AuthSession.userOf(context);
@@ -188,9 +196,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   children: [
                     Text(_loadError!),
                     TextButton(
-                      onPressed: name == null || name.isEmpty
+                      onPressed: user == null
                           ? null
-                          : () => _loadShelf(name),
+                          : () => _loadShelf(user),
                       child: const Text('Try again'),
                     ),
                   ],
@@ -240,3 +248,6 @@ class _ProfilePageState extends State<ProfilePage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       );
 }
+
+
+

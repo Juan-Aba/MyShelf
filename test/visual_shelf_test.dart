@@ -1,10 +1,11 @@
-import 'dart:io';
-import 'dart:ui' as ui;
+import 'shelf_fixtures.dart';
+
+
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
+
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:myshelf/models/shelf_item.dart';
+
 import 'package:myshelf/pages/profile_page.dart';
 import 'package:myshelf/widgets/visual_shelf.dart';
 
@@ -19,25 +20,20 @@ Widget app(Widget child) => MaterialApp(
     );
 
 void main() {
-  testWidgets('Empty shelf has no sample titles until preview is opened',
-      (tester) async {
+  testWidgets('Sample shelf distinguishes a dislike from no reaction', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 1240));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(app(const ProfilePage()));
-    expect(find.text('Your shelf is empty.'), findsOneWidget);
-    expect(find.text('DUNE'), findsNothing);
-    await tester.ensureVisible(find.text('Preview a filled shelf'));
-    await tester.tap(find.text('Preview a filled shelf'));
-    await tester.pumpAndSettle();
-    expect(find.text('DUNE'), findsOneWidget);
-    expect(find.textContaining('Preview only'), findsOneWidget);
-    await tester.ensureVisible(find.text('Exit preview'));
-    await tester.tap(find.text('Exit preview'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your shelf is empty.'), findsOneWidget);
-    expect(find.text('DUNE'), findsNothing);
+    await tester.pumpWidget(app(const ProfilePage(items: shelfPreviewItems)));
+    for (final item in shelfPreviewItems) {
+      await tester.tap(find.text(item.title.toUpperCase()));
+      await tester.pumpAndSettle();
+      expect(find.text('Status: ${item.status}'), findsOneWidget);
+      if (item.review != null) expect(find.text(item.review!), findsOneWidget);
+      if (item.liked != null) expect(find.text(item.liked! ? 'Liked' : 'Disliked'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+    }
   });
-
   testWidgets('Category filters change the displayed collection',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 1240));
@@ -72,39 +68,5 @@ void main() {
     });
   }
 
-  if (const bool.fromEnvironment('CAPTURE_SHELF')) {
-    testWidgets('Capture shelf preview', (tester) async {
-      await tester.runAsync(() async {
-        final loader = FontLoader('Roboto');
-        loader.addFont(Future.value(ByteData.sublistView(
-            await File('C:/Windows/Fonts/segoeui.ttf').readAsBytes())));
-        await loader.load();
-        final serif = FontLoader('Georgia');
-        serif.addFont(Future.value(ByteData.sublistView(
-            await File('C:/Windows/Fonts/georgia.ttf').readAsBytes())));
-        await serif.load();
-        final icons = FontLoader('MaterialIcons');
-        icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-        await icons.load();
-      });
-      await tester.binding.setSurfaceSize(const Size(1200, 1240));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      final key = GlobalKey();
-      await tester.pumpWidget(
-          RepaintBoundary(key: key, child: app(const ProfilePage())));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview a filled shelf'));
-      await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        final boundary =
-            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await boundary.toImage();
-        final data = await image.toByteData(format: ui.ImageByteFormat.png);
-        await Directory('build/shelf-previews').create(recursive: true);
-        await File('build/shelf-previews/desktop.png')
-            .writeAsBytes(data!.buffer.asUint8List());
-        image.dispose();
-      });
-    });
-  }
 }
+

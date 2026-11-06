@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:myshelf/pages/media_details_page.dart';
 
 void main() {
-  testWidgets('shelf button toggles its label', (tester) async {
+  testWidgets('guest cannot save a personal shelf entry', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: MediaDetailsPage(
@@ -19,11 +19,7 @@ void main() {
     );
 
     expect(find.text('Score'), findsOneWidget);
-    expect(find.text('Add to shelf'), findsOneWidget);
-
-    await tester.tap(find.text('Add to shelf'));
-    await tester.pump();
-
-    expect(find.text('Remove from shelf'), findsOneWidget);
+    expect(find.text('Sign in to save'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
   });
 }

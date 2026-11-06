@@ -326,6 +326,18 @@ class _ItemDialog extends StatelessWidget {
                     style:
                         const TextStyle(fontSize: 28, color: Color(0xFFE2BC83)))
               ],
+              if (item.status != null) ...[
+                const SizedBox(height: 12), Text('Status: ${item.status}'),
+              ],
+              if (item.liked != null) ...[
+                const SizedBox(height: 8),
+                Text(item.liked! ? 'Liked' : 'Disliked'),
+              ],
+              if (item.review?.trim().isNotEmpty == true) ...[
+                const Divider(height: 28),
+                Text('Your review', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 6), Text(item.review!),
+              ],
             ])),
         actions: [
           TextButton(
@@ -334,3 +346,4 @@ class _ItemDialog extends StatelessWidget {
         ],
       );
 }
+
