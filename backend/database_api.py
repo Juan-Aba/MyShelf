@@ -118,6 +118,43 @@ def get_current_user():
     return jsonify(uid=claims['uid'], email=claims.get('email'),
                    name=claims.get('name'), picture=claims.get('picture'))
 
+@app.route('/api/my-shelf', methods=['GET', 'PUT'])
+@require_auth
+def my_shelf():
+    import json
+    uid = g.firebase_user['uid']
+    entry = request.get_json(silent=True) if request.method == 'PUT' else None
+    if request.method == 'PUT':
+        if not isinstance(entry, dict) or entry.get('type') not in ('book', 'movie', 'tv'):
+            return jsonify(error='Invalid media type.'), 400
+        if any(not isinstance(entry.get(k), str) or not entry[k].strip()
+               for k in ('title', 'creator')):
+            return jsonify(error='A title and creator are required.'), 400
+        rating = entry.get('rating')
+        if rating is not None and (type(rating) is not int or not 1 <= rating <= 10):
+            return jsonify(error='Invalid score.'), 400
+        if any(entry.get(k) is not None and not isinstance(entry[k], str)
+               for k in ('review', 'picture', 'status')):
+            return jsonify(error='Invalid review fields.'), 400
+        if entry.get('liked') is not None and type(entry['liked']) is not bool:
+            return jsonify(error='Invalid reaction.'), 400
+    con = get_database()
+    try:
+        with con:
+            con.execute("""CREATE TABLE IF NOT EXISTS personal_shelf (
+                uid TEXT NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
+                creator TEXT NOT NULL, entry TEXT NOT NULL,
+                PRIMARY KEY(uid, type, title, creator))""")
+            if request.method == 'PUT':
+                con.execute("""INSERT INTO personal_shelf VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(uid,type,title,creator) DO UPDATE SET entry=excluded.entry""",
+                    (uid, entry['type'], entry['title'], entry['creator'], json.dumps(entry)))
+                return jsonify(saved=True)
+            rows = con.execute('SELECT entry FROM personal_shelf WHERE uid=? ORDER BY rowid', (uid,))
+            return jsonify([json.loads(row[0]) for row in rows])
+    finally:
+        con.close()
+
 @app.route('/api/userHasReviewed', methods=['GET'])
 def get_user_has_reviewed():
     user_name = request.args.get('Uname', '').strip()
@@ -228,3 +265,4 @@ def get_user_has_written_review():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
+

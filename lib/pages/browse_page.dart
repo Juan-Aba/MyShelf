@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+
 import 'package:myshelf/database/database_classes.dart';
 import 'package:myshelf/database/database_utils.dart';
 import 'media_details_page.dart';
@@ -101,9 +102,9 @@ class _BrowsePageState extends State<BrowsePage> {
             padding: const EdgeInsets.all(12),
           ),
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute<void>(
+            showDialog<void>(
+                context: context,
+                barrierColor: Colors.black.withValues(alpha: .68),
                 builder: (_) => MediaDetailsPage(
                   type: type,
                   name: name,
@@ -113,7 +114,6 @@ class _BrowsePageState extends State<BrowsePage> {
                   year: year,
                   pictureUrl: pictureUrl,
                 ),
-              ),
             );
           },
           child: Row(
@@ -121,7 +121,7 @@ class _BrowsePageState extends State<BrowsePage> {
               SizedBox(
                 width: 52,
                 height: 72,
-                child: Image.network(
+                child: pictureUrl.isEmpty ? const Icon(Icons.collections_bookmark_outlined) : Image.network(
                   pictureUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) =>
@@ -476,5 +476,6 @@ class _BrowsePageState extends State<BrowsePage> {
     );
   }
 }
+
 
 

@@ -77,6 +77,10 @@ class ApiService {
         type: ShelfMediaType.movie,
         color: const Color(0xFF5C4230),
         coverUrl: media['picture'] as String?,
+        rating: (media['rating'] as num?)?.toInt(),
+        status: media['status'] as String?,
+        review: media['review'] as String?,
+        liked: switch (media['liked']) { true || 1 => true, false || 0 => false, _ => null },
       );
     }).toList();
   }
