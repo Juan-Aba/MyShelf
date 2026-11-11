@@ -2,6 +2,7 @@ from firebase_authentication import require_auth
 from flask import Flask, jsonify, g, request
 from flask_cors import CORS
 import sqlite3
+from profiles_api import create_profiles_api
 
 app = Flask(__name__)
 CORS(app, resources={
@@ -14,6 +15,8 @@ def get_database():
     con = sqlite3.connect("data.db")
     return con
 
+
+app.register_blueprint(create_profiles_api(get_database))
 
 @app.route('/api/movies', methods=['GET'])
 def get_movies():
@@ -265,4 +268,3 @@ def get_user_has_written_review():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
-

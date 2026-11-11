@@ -27,3 +27,24 @@ Home and Browse are public. My Shelf requires email/password login and email ver
 require matching Firebase server credentials and validate each user's token.
 Install its dependencies with `python -m pip install -r backend/requirements.txt`.
 
+
+## Public usernames and user search
+
+New accounts enter a username at signup and confirm its unique availability after
+email verification. Existing verified accounts must choose a username the next
+time they enter the app. Handles use 3–20 ASCII letters, digits, or underscores;
+they are stored lowercase and cannot be claimed by two accounts. Display names
+are not automatically treated as claimed usernames.
+
+Home > Find people searches username prefixes (minimum two characters, maximum
+30 results). Public profiles expose usernames and UID-owned shelf entries,
+including ratings, reviews, status, and reactions. They never return email
+addresses, tokens, or Firebase UIDs. Legacy username-based shelf entries still
+appear for the owner; save them using the new shelf flow to make them available
+on the public profile. Existing UID-owned entries do not need migration.
+
+Deploy backend/profiles_api.py alongside database_api.py, then restart Flask.
+The public_profiles table is created automatically in the same data.db database.
+Firebase Admin configuration is required for claiming/checking your own username.
+Until the backend is updated, signed-in verified users will see a retry screen.
+The browser and server must be deployed together.

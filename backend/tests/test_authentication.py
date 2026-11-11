@@ -1,3 +1,4 @@
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -81,7 +82,7 @@ class AuthenticationTests(unittest.TestCase):
     def test_user_has_reviewed_publicly_returns_only_requested_users_movies(self):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / 'data.db'
-            with sqlite3.connect(database_path) as con:
+            with closing(sqlite3.connect(database_path)) as con, con:
                 con.executescript("""
                     PRAGMA foreign_keys = ON;
                     CREATE TABLE movie (
@@ -134,7 +135,7 @@ class AuthenticationTests(unittest.TestCase):
                 'Mname': 'Example Movie',
                 'company': 'Example Studio',
             })
-            with sqlite3.connect(database_path) as con:
+            with closing(sqlite3.connect(database_path)) as con, con:
                 self.assertEqual(
                     con.execute(
                         'SELECT Uname, Mname, company FROM userHasReviewed'
@@ -175,3 +176,4 @@ class AuthenticationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
