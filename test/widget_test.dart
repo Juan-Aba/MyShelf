@@ -39,7 +39,9 @@ void main() {
   });
 
   testWidgets('Guest starts at Home and My Shelf opens login', (tester) async {
-    await tester.pumpWidget(MyShelfApp(userChanges: Stream<User?>.value(null)));
+    await tester.pumpWidget(MyShelfApp(
+        profileLookup: (_) async => 'reader',
+        userChanges: Stream<User?>.value(null)));
     await tester.pumpAndSettle();
     expect(find.text('Your favorites in Your shelf.'), findsOneWidget);
     expect(find.text('Browse'), findsOneWidget);
@@ -52,7 +54,9 @@ void main() {
   testWidgets('Guest Browse opens without a login prompt', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1400, 1100));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(MyShelfApp(userChanges: Stream<User?>.value(null)));
+    await tester.pumpWidget(MyShelfApp(
+        profileLookup: (_) async => 'reader',
+        userChanges: Stream<User?>.value(null)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Browse'));
     await tester.pumpAndSettle();
@@ -65,19 +69,21 @@ void main() {
   testWidgets('Signed-in My Shelf opens the profile', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester
-        .pumpWidget(MyShelfApp(userChanges: Stream<User?>.value(TestUser())));
+    await tester.pumpWidget(MyShelfApp(
+        profileLookup: (_) async => 'reader',
+        userChanges: Stream<User?>.value(TestUser())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('My Shelf'));
     await tester.pumpAndSettle();
-    expect(find.text('Test Reader'), findsOneWidget);
+    expect(find.text('reader'), findsOneWidget);
     expect(find.text('reader@example.com'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
   testWidgets('Logout discards protected navigation stack', (tester) async {
     final users = StreamController<User?>();
     addTearDown(users.close);
-    await tester.pumpWidget(MyShelfApp(userChanges: users.stream));
+    await tester.pumpWidget(MyShelfApp(
+        profileLookup: (_) async => 'reader', userChanges: users.stream));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     users.add(null);
     await tester.pumpAndSettle();

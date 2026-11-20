@@ -1,3 +1,4 @@
+import '../database/profile_api.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -132,9 +133,7 @@ class _AuthFormState extends State<AuthForm> {
                           decoration:
                               const InputDecoration(labelText: 'Username'),
                           autofillHints: const [AutofillHints.nickname],
-                          validator: (value) => (value?.trim().length ?? 0) < 3
-                              ? 'Use at least 3 characters.'
-                              : null),
+                          validator: validateUsername),
                       const SizedBox(height: 16),
                     ],
                     TextFormField(

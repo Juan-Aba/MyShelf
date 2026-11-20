@@ -1,21 +1,22 @@
+import '../database/database_utils.dart';
 import 'package:flutter/material.dart';
 import '../database/shelf_store.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../database/database_utils.dart';
+import '../auth/username_gate.dart';
 import '../auth/auth_session.dart';
 import '../models/shelf_item.dart';
 import '../widgets/visual_shelf.dart';
 import 'browse_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, this.items = const []});
+  const ProfilePage({super.key, this.items = const [], this.publicUsername});
   final List<ShelfItem> items;
+  final String? publicUsername;
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-
   ShelfMediaType? _category;
   List<ShelfItem> _shelfItems = [];
   bool _isLoading = false;
@@ -26,6 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (widget.publicUsername != null) return;
 
     final user = AuthSession.userOf(context);
     final userName = user?.displayName?.trim();
@@ -46,9 +48,9 @@ class _ProfilePageState extends State<ProfilePage> {
     });
     try {
       final items = await ShelfStore.read(user);
-      final name = user.displayName?.trim();
-      if (name != null && name.isNotEmpty) {
-        final legacy = await ApiService.getUserShelf(userName: name);
+      final legacyName = user.displayName?.trim();
+      if (legacyName != null && legacyName.isNotEmpty) {
+        final legacy = await ApiService.getUserShelf(userName: legacyName);
         for (final item in legacy) {
           if (!items.any(item.sameTitle)) items.add(item);
         }
@@ -74,17 +76,23 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _browse() async {
-    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const BrowsePage()));
-    if (!mounted) return;
+    await Navigator.push(
+        context, MaterialPageRoute<void>(builder: (_) => const BrowsePage()));
+    if (!mounted || widget.publicUsername != null) return;
     final user = AuthSession.userOf(context);
     if (user != null) await _loadShelf(user);
   }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthSession.userOf(context);
     final name = user?.displayName?.trim();
-    final displayName = name == null || name.isEmpty ? 'My Profile' : name;
-    final items = user == null ? widget.items : _shelfItems;
+    final displayName = widget.publicUsername ??
+        UsernameIdentity.of(context) ??
+        (name == null || name.isEmpty ? 'My Profile' : name);
+    final items = widget.publicUsername != null || user == null
+        ? widget.items
+        : _shelfItems;
     final visible = items
         .where((item) => _category == null || item.type == _category)
         .toList();
@@ -137,7 +145,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             fontWeight: FontWeight.w600,
                             letterSpacing: -.6)),
                     const SizedBox(height: 4),
-                    Text(user?.email ?? '',
+                    Text(
+                        widget.publicUsername != null ? '@' : user?.email ?? '',
                         style: const TextStyle(
                             color: Color(0xFFB5AAA0), fontSize: 13)),
                     const SizedBox(height: 12),
@@ -170,7 +179,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('My Shelf',
+                  Text(
+                      widget.publicUsername == null ? 'My Shelf' : '@\'s Shelf',
                       style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w600,
@@ -196,9 +206,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   children: [
                     Text(_loadError!),
                     TextButton(
-                      onPressed: user == null
-                          ? null
-                          : () => _loadShelf(user),
+                      onPressed: user == null ? null : () => _loadShelf(user),
                       child: const Text('Try again'),
                     ),
                   ],
@@ -248,6 +256,3 @@ class _ProfilePageState extends State<ProfilePage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       );
 }
-
-
-

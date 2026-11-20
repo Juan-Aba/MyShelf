@@ -1,3 +1,4 @@
+import 'user_search_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../auth/auth_form.dart';
@@ -33,6 +34,9 @@ class HomePage extends StatelessWidget {
                   TextButton(
                       onPressed: () => Navigator.pushNamed(context, '/shelf'),
                       child: const Text('My Shelf')),
+                  TextButton(
+                      onPressed: () => _open(context, const UserSearchPage()),
+                      child: const Text('Find people')),
                   if (AuthSession.userOf(context) == null)
                     ElevatedButton(
                         onPressed: () => _open(context, const LoginPage()),

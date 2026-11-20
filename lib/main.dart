@@ -1,3 +1,4 @@
+import 'auth/username_gate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +25,9 @@ Future<void> main() async {
 }
 
 class MyShelfApp extends StatelessWidget {
-  const MyShelfApp({super.key, this.userChanges});
+  const MyShelfApp({super.key, this.userChanges, this.profileLookup});
   final Stream<User?>? userChanges;
+  final Future<String?> Function(User)? profileLookup;
 
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
@@ -47,6 +49,13 @@ class MyShelfApp extends StatelessWidget {
                       seedColor: Colors.brown, brightness: Brightness.dark),
                   scaffoldBackgroundColor: const Color(0xFF1E1E1E),
                 ),
+                builder: (context, child) => user != null && user.emailVerified
+                    ? UsernameGate(
+                        key: ValueKey(user.uid),
+                        user: user,
+                        lookup: profileLookup,
+                        child: child!)
+                    : child!,
                 routes: {'/shelf': (_) => const ShelfAccess()},
                 home: waiting
                     ? const Scaffold(
